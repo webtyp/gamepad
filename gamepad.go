@@ -4,7 +4,7 @@
 // the press counting); the browser side, which reads the gamepads, is gamepad/frontend.
 //
 //	w := frontend.Watch(gamepad.Handlers{
-//		ButtonPressed:     func() { takePhoto() },
+//		ButtonPressed:     func(button int) { takePhoto() },
 //		ConnectionChanged: func(connected bool) { joystickOn.Set(connected) },
 //	})
 //	defer w.Stop()
@@ -12,8 +12,9 @@ package gamepad
 
 // Handlers receives what the gamepads do. A nil handler is not called.
 type Handlers struct {
-	// ButtonPressed runs once for each button that goes from released to pressed, on any gamepad.
-	ButtonPressed func()
+	// ButtonPressed runs once for each button that goes from released to pressed, on any gamepad, with the
+	// button's index in the browser's Gamepad.buttons (0 is the first).
+	ButtonPressed func(button int)
 	// ConnectionChanged runs with true when the first gamepad becomes visible and with false when
 	// the last one goes away. Browsers show a gamepad only after one of its buttons is pressed on
 	// the page, so the first press also reports the connection.
@@ -24,27 +25,25 @@ type Handlers struct {
 // slot, so a held button counts once. The zero value is ready.
 //
 //	var p gamepad.ButtonPresses
-//	n := p.Update(0, []bool{true, false}) // 1: button 0 went down
+//	p.Update(0, []bool{true, false}, func(button int) { /* button 0 went down */ })
 type ButtonPresses struct {
 	down [][]bool
 }
 
-// Update records the buttons of the gamepad in slot and returns how many went from up to down.
-// A gamepad seen for the first time counts every button it has down as a press.
-func (p *ButtonPresses) Update(slot int, pressed []bool) int {
+// Update records the buttons of the gamepad in slot and calls wentDown with each one that went from up to down, in
+// order. A gamepad seen for the first time counts every button it has down as a press.
+func (p *ButtonPresses) Update(slot int, pressed []bool, wentDown func(button int)) {
 	for len(p.down) <= slot {
 		p.down = append(p.down, nil)
 	}
 	before := p.down[slot]
-	n := 0
 	for i, isDown := range pressed {
 		wasDown := i < len(before) && before[i]
 		if isDown && !wasDown {
-			n++
+			wentDown(i)
 		}
 	}
 	p.down[slot] = append(before[:0], pressed...)
-	return n
 }
 
 // Forget drops what slot remembered, so a gamepad plugged in again starts clean.

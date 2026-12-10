@@ -17,7 +17,7 @@ in the browser; there is no `backend/` (nothing to do on a server). No build tag
 
 ## Flow
 
-See [diagrams/PRESS.md](diagrams/PRESS.md): frame → read every slot → count new presses → call `ButtonPressed` →
+See [diagrams/PRESS.md](diagrams/PRESS.md): frame → read every slot → find each button that went down → call `ButtonPressed(button)` →
 compare «any gamepad visible» with the last poll → call `ConnectionChanged` when it changed.
 
 ## Decisions

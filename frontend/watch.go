@@ -1,6 +1,6 @@
 // Package frontend reads the gamepads in the browser and calls gamepad.Handlers once per press.
 //
-//	w := frontend.Watch(gamepad.Handlers{ButtonPressed: takePhoto})
+//	w := frontend.Watch(gamepad.Handlers{ButtonPressed: func(int) { takePhoto() }})
 //	defer w.Stop()
 package frontend
 
@@ -50,6 +50,13 @@ func (w *Watcher) Stop() {
 	w.frame.Release()
 }
 
+// buttonPressed hands one press to the handler, when there is one.
+func (w *Watcher) buttonPressed(button int) {
+	if w.h.ButtonPressed != nil {
+		w.h.ButtonPressed(button)
+	}
+}
+
 func (w *Watcher) poll() {
 	nav := js.Global().Get("navigator")
 	if !nav.Get("getGamepads").Truthy() {
@@ -69,11 +76,7 @@ func (w *Watcher) poll() {
 		for i := 0; i < buttons.Length(); i++ {
 			w.pressed = append(w.pressed, buttons.Index(i).Get("pressed").Bool())
 		}
-		for n := w.presses.Update(slot, w.pressed); n > 0; n-- {
-			if w.h.ButtonPressed != nil {
-				w.h.ButtonPressed()
-			}
-		}
+		w.presses.Update(slot, w.pressed, w.buttonPressed)
 	}
 	if now := visible > 0; now != w.connected {
 		w.connected = now

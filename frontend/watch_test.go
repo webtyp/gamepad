@@ -33,9 +33,9 @@ func TestWatcher_PressAndConnection(t *testing.T) {
 	restore := fakePads(&present, &down)
 	defer restore()
 
-	presses, connections := 0, []bool{}
+	presses, connections := []int{}, []bool{}
 	w := &Watcher{h: gamepad.Handlers{
-		ButtonPressed:     func() { presses++ },
+		ButtonPressed:     func(button int) { presses = append(presses, button) },
 		ConnectionChanged: func(c bool) { connections = append(connections, c) },
 	}}
 	w.poll() // nothing plugged
@@ -49,8 +49,8 @@ func TestWatcher_PressAndConnection(t *testing.T) {
 	present = false
 	w.poll() // unplugged
 
-	if presses != 2 {
-		t.Fatalf("presses = %d, want 2", presses)
+	if len(presses) != 2 || presses[0] != 0 || presses[1] != 0 {
+		t.Fatalf("presses = %v, want button 0 twice", presses)
 	}
 	if len(connections) != 2 || connections[0] != true || connections[1] != false {
 		t.Fatalf("connections = %v, want [true false]", connections)

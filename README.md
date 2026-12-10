@@ -12,7 +12,7 @@ and compare with the previous state.
 
 | Without | With |
 |---|---|
-| a `requestAnimationFrame` loop, `navigator.getGamepads()`, a table of previous states and edge detection in every app | `frontend.Watch(gamepad.Handlers{ButtonPressed: takePhoto})` |
+| a `requestAnimationFrame` loop, `navigator.getGamepads()`, a table of previous states and edge detection in every app | `frontend.Watch(gamepad.Handlers{ButtonPressed: func(int) { takePhoto() }})` |
 
 ## Before You Start
 
@@ -24,10 +24,12 @@ and compare with the previous state.
 
 ```go
 w := frontend.Watch(gamepad.Handlers{ // import "webtyp.com/gamepad/frontend"
-	ButtonPressed:     func() { takePhoto() },                    // once per press, any button
+	ButtonPressed:     func(button int) { takePhoto() },          // once per press, any button; button is its index
 	ConnectionChanged: func(connected bool) { joystickOn.Set(connected) },
 })
 defer w.Stop()
+
+frontend.SimulateJoystick() // a demo: the J key is a joystick button (frontend/simulate.go)
 ```
 
 Source: [gamepad.go](gamepad.go) (shared), [frontend/watch.go](frontend/watch.go) (browser).
