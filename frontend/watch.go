@@ -50,8 +50,17 @@ func (w *Watcher) Stop() {
 	w.frame.Release()
 }
 
-// buttonPressed hands one press to the handler, when there is one.
+// userActivityEvent matches webtyp/dom's presence event so gamepad presses reset idle timers
+// without adding a dependency on dom.
+const userActivityEvent = "webtyp:activity"
+
+// buttonPressed reports human presence to the document and hands one press to the handler, when there is one.
 func (w *Watcher) buttonPressed(button int) {
+	if doc := js.Global().Get("document"); doc.Truthy() {
+		if evCtor := js.Global().Get("Event"); evCtor.Truthy() {
+			doc.Call("dispatchEvent", evCtor.New(userActivityEvent))
+		}
+	}
 	if w.h.ButtonPressed != nil {
 		w.h.ButtonPressed(button)
 	}
