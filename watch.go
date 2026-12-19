@@ -1,19 +1,17 @@
-// Package frontend reads the gamepads in the browser and calls gamepad.Handlers once per press.
+// Package frontend reads the gamepads in the browser and calls Handlers once per press.
 //
-//	w := frontend.Watch(gamepad.Handlers{ButtonPressed: func(int) { takePhoto() }})
+//	w := frontend.Watch(Handlers{ButtonPressed: func(int) { takePhoto() }})
 //	defer w.Stop()
-package frontend
+package gamepad
 
 import (
-	"syscall/js"
-
-	"webtyp.com/gamepad"
+	"webtyp.com/js"
 )
 
 // Watcher polls the gamepads once per animation frame until Stop.
 type Watcher struct {
-	h         gamepad.Handlers
-	presses   gamepad.ButtonPresses
+	h         Handlers
+	presses   ButtonPresses
 	pressed   []bool // reused every poll: no allocation per frame
 	connected bool
 	stopped   bool
@@ -23,7 +21,7 @@ type Watcher struct {
 
 // Watch starts watching every gamepad. Browsers have no event for a button, so the state is read
 // once per animation frame (about 60 times a second, paused while the tab is hidden).
-func Watch(h gamepad.Handlers) *Watcher {
+func Watch(h Handlers) *Watcher {
 	w := &Watcher{h: h}
 	w.frame = js.FuncOf(func(js.Value, []js.Value) any {
 		if w.stopped {

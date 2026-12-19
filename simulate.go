@@ -1,6 +1,6 @@
-package frontend
+package gamepad
 
-import "syscall/js"
+import "webtyp.com/js"
 
 // The key that presses the simulated joystick's only button, in either case, and the name the page sees.
 const (

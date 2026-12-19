@@ -1,10 +1,10 @@
-package frontend
+//go:build wasm
+
+package gamepad
 
 import (
-	"syscall/js"
 	"testing"
-
-	"webtyp.com/gamepad"
+	"webtyp.com/js"
 )
 
 // pressKey sends keydown or keyup of key from target, as the keyboard does.
@@ -26,7 +26,7 @@ func TestSimulateJoystick_TheJKeyPressesAButton(t *testing.T) {
 
 	SimulateJoystick()
 	var presses []int
-	w := &Watcher{h: gamepad.Handlers{ButtonPressed: func(b int) { presses = append(presses, b) }}}
+	w := &Watcher{h: Handlers{ButtonPressed: func(b int) { presses = append(presses, b) }}}
 
 	doc := js.Global().Get("document")
 	w.poll()

@@ -1,10 +1,10 @@
-package frontend
+//go:build wasm
+
+package gamepad
 
 import (
-	"syscall/js"
 	"testing"
-
-	"webtyp.com/gamepad"
+	"webtyp.com/js"
 )
 
 // fakePads replaces navigator.getGamepads with a function returning one gamepad whose first
@@ -34,7 +34,7 @@ func TestWatcher_PressAndConnection(t *testing.T) {
 	defer restore()
 
 	presses, connections := []int{}, []bool{}
-	w := &Watcher{h: gamepad.Handlers{
+	w := &Watcher{h: Handlers{
 		ButtonPressed:     func(button int) { presses = append(presses, button) },
 		ConnectionChanged: func(c bool) { connections = append(connections, c) },
 	}}
